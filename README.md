@@ -1,8 +1,13 @@
 # Regulatory RAG Assistant
 
+> **Archived. Superseded by [regulatory-rag-assistant-v2](https://github.com/JeanneBM/regulatory-rag-assistant-v2).**
+> This repository is the first, local TF-IDF version of the project and is kept read-only for reference.
+> Later work is in v2: Azure OpenAI, Azure AI Search, Bicep, paragraph- and point-level units,
+> more sources and a 22-case evaluation.
+
 An evidence-grounded research PoC for exploring the EU AI Act and DORA. Retrieves relevant article excerpts locally and optionally generates cited answers using Azure OpenAI.
 
-**Status:** Demonstrated PoC. The EU Publications Office import runs live in CI weekly. The [Regulatory RAG validation report](evidence/regulatory-rag-validation-2026-11-09.md) records retrieval, a live Azure OpenAI smoke test, and a ten-question pilot with manual review. The pilot found gaps between some claims and their cited excerpts. Broader answer quality and legal compliance have not been established.
+**Status:** Demonstrated PoC, archived. While the repository was active, the EU Publications Office import ran live in CI weekly. The [Regulatory RAG validation report](evidence/regulatory-rag-validation-2026-11-09.md) records retrieval, a live Azure OpenAI smoke test, and a ten-question pilot with manual review. The pilot found gaps between some claims and their cited excerpts. Broader answer quality and legal compliance have not been established.
 
 ## Architecture
 
@@ -65,7 +70,7 @@ Publications Office Cellar (official XHTML) → validated article extraction →
 
 EUR-Lex pages answer scripts with an AWS WAF JavaScript challenge (HTTP 202), so the importer does not scrape them. It asks the Cellar for the act's CELEX resource with `Accept: application/xhtml+xml` and `Accept-Language: eng`. Cellar answers 303 with the English XHTML manifestation. Cellar redirects to plain HTTP; every hop is upgraded to HTTPS and must stay on `publications.europa.eu`. Each chunk keeps the EUR-Lex link as its citation URL, plus `celex` and `fetched_from`.
 
-The corpus is downloaded on first use, and again whenever `ACTS` in `rag.py` lists an act the stored corpus lacks. Adding an act means adding its CELEX number and article count there. `python rag.py ingest` refreshes all acts explicitly. Any HTTP error, foreign redirect, unexpected content type or missing article fails closed and leaves the existing corpus intact. The [Live ingest workflow](.github/workflows/live-ingest.yml) runs the real import weekly and on relevant pull requests and pushes to `main`, and publishes the corpus as a build artifact. Original HTML is fingerprinted after text decoding; the digest identifies the fetched response text, not a legal version identifier.
+The corpus is downloaded on first use, and again whenever `ACTS` in `rag.py` lists an act the stored corpus lacks. Adding an act means adding its CELEX number and article count there. `python rag.py ingest` refreshes all acts explicitly. Any HTTP error, foreign redirect, unexpected content type or missing article fails closed and leaves the existing corpus intact. While the repository was active, the [Live ingest workflow](.github/workflows/live-ingest.yml) ran the real import weekly and on relevant pull requests and pushes to `main`, and published the corpus as a build artifact. Original HTML is fingerprinted after text decoding; the digest identifies the fetched response text, not a legal version identifier.
 
 The parser excludes annexes and signatures from the final article. Text is extracted as one whitespace-normalised line per block element, so links, spans and footnote markers stay inside their sentence and cannot be mistaken for article headings. Long articles are split between paragraphs (or between words inside an oversized paragraph) into chunks of about 3000 characters, and each continuation chunk repeats the article heading. Paragraphs are not assigned identifiers. Each response can be traced to a corpus chunk.
 
@@ -83,7 +88,7 @@ Original published acts are not a current consolidated legal corpus. Retrieval t
 python -m pytest -q
 ```
 
-Offline tests cover relevant retrieval, unrelated queries, source filtering, fabricated citations/quotes, empty-evidence abstention, parsing of inline markup and long articles, quote normalisation, the generation path with a stubbed client (including truncated and filtered replies), stale semantic indexes, and the Cellar import against a fake server (HTTPS upgrade, foreign redirects, WAF status, content type, coverage, first-use and new-act downloads). GitHub Actions runs tests on pushes and pull requests, with actions pinned to commit SHAs and Dependabot proposing updates.
+Offline tests cover relevant retrieval, unrelated queries, source filtering, fabricated citations/quotes, empty-evidence abstention, parsing of inline markup and long articles, quote normalisation, the generation path with a stubbed client (including truncated and filtered replies), stale semantic indexes, and the Cellar import against a fake server (HTTPS upgrade, foreign redirects, WAF status, content type, coverage, first-use and new-act downloads). While the repository was active, GitHub Actions ran tests on pushes and pull requests, with actions pinned to commit SHAs and Dependabot proposing updates. Open Dependabot updates were closed unmerged when the repository was archived.
 
 Reproduce the [ten-question pilot](evidence/regulatory-rag-validation-2026-11-09.md):
 
@@ -99,6 +104,8 @@ Both modes save a JSON report under `.local/`. The Azure mode reports citation h
 Local retrieval has no Azure service cost. Generation uses a bounded output and one retry, but provider charges still apply. Stop Streamlit with Ctrl+C and unset credentials when finished. Delete `.local/` to remove downloaded data. This repository deploys no persistent cloud infrastructure.
 
 ## Roadmap
+
+This roadmap was continued in [v2](https://github.com/JeanneBM/regulatory-rag-assistant-v2), not in this repository.
 
 - Curated evaluation set and per-run evidence reports.
 - Embeddings and hybrid retrieval with Azure AI Search.
